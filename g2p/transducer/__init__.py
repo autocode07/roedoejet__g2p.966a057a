@@ -336,25 +336,8 @@ class TransductionGraph(BaseTransductionGraph):
         # print("segments:", segments)
 
         def merge_overlapping_segments(segments):
-            if len(segments) <= 1:
-                return segments
-            istart, iend, ostart, oend = segments[0]
-            output = []
-            for seg in segments[1:]:
-                # If *start* points are outside current segment, start a new one
-                if None in (seg[2], oend):  # handle only None in outputs
-                    output_outside = not (None, None) == (seg[2], oend)
-                else:
-                    output_outside = seg[2] > oend
-                if seg[0] > iend and output_outside:
-                    output.append((istart, iend, ostart, oend))
-                    istart, iend, ostart, oend = seg
-                else:
-                    # Update endpoints to include this segment
-                    iend = seg[1]
-                    oend = seg[3]
-            output.append((istart, iend, ostart, oend))
-            return output
+            """TODO: Implement this function"""
+            pass
 
         # Merge overlapping segments
         segments = merge_overlapping_segments(segments)

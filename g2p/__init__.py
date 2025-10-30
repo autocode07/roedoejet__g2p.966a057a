@@ -133,13 +133,19 @@ def make_g2p(  # noqa: C901
 
 
 def tokenize_and_map(tokenizer, transducer, input: str):
-    result = ""
+    """TODO: Implement this function"""
+    result_parts = []
+    
     for token in tokenizer.tokenize_text(input):
         if token["is_word"]:
-            result += transducer(token["text"]).output_string
+            # Apply transducer to word tokens
+            converted = transducer(token["text"])
+            result_parts.append(converted.output_string)
         else:
-            result += token["text"]
-    return result
+            # Pass through non-word tokens (punctuation, whitespace, etc.) unchanged
+            result_parts.append(token["text"])
+    
+    return "".join(result_parts)
 
 
 _langs_cache = None

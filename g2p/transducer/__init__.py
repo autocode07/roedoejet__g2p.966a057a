@@ -1054,6 +1054,7 @@ class CompositeTransductionGraph(TransductionGraph):
         )
 
     @property
+    @property
     def debugger(self) -> List[list]:
         """List[List[List[dict]]]: A list of lists of lists of rules applied
         during the transformation. Useful for debugging.  Note that

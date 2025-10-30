@@ -336,25 +336,55 @@ class TransductionGraph(BaseTransductionGraph):
         # print("segments:", segments)
 
         def merge_overlapping_segments(segments):
-            if len(segments) <= 1:
-                return segments
-            istart, iend, ostart, oend = segments[0]
-            output = []
-            for seg in segments[1:]:
-                # If *start* points are outside current segment, start a new one
-                if None in (seg[2], oend):  # handle only None in outputs
-                    output_outside = not (None, None) == (seg[2], oend)
+            """Merge overlapping segments into larger segments."""
+            if not segments:
+                return []
+    
+            # Sort segments by input start position
+            segments = sorted(segments, key=lambda x: x[0])
+    
+            merged = []
+            current_segment = segments[0]
+    
+            for next_segment in segments[1:]:
+                istart1, iend1, ostart1, oend1 = current_segment
+                istart2, iend2, ostart2, oend2 = next_segment
+        
+                # Check if segments overlap in input space
+                input_overlap = iend1 >= istart2
+        
+                # Check if segments overlap in output space (handling None values)
+                output_overlap = False
+                if ostart1 is not None and oend1 is not None and ostart2 is not None and oend2 is not None:
+                    output_overlap = oend1 >= ostart2
+        
+                # Merge if there's overlap in either input or output space
+                if input_overlap or output_overlap:
+                    # Merge the segments
+                    new_istart = min(istart1, istart2)
+                    new_iend = max(iend1, iend2)
+            
+                    # Handle output merging with None values
+                    if ostart1 is None or ostart2 is None:
+                        new_ostart = ostart1 if ostart1 is not None else ostart2
+                    else:
+                        new_ostart = min(ostart1, ostart2)
+                
+                    if oend1 is None or oend2 is None:
+                        new_oend = oend1 if oend1 is not None else oend2
+                    else:
+                        new_oend = max(oend1, oend2)
+            
+                    current_segment = (new_istart, new_iend, new_ostart, new_oend)
                 else:
-                    output_outside = seg[2] > oend
-                if seg[0] > iend and output_outside:
-                    output.append((istart, iend, ostart, oend))
-                    istart, iend, ostart, oend = seg
-                else:
-                    # Update endpoints to include this segment
-                    iend = seg[1]
-                    oend = seg[3]
-            output.append((istart, iend, ostart, oend))
-            return output
+                    # No overlap, add current segment to merged list and start new one
+                    merged.append(current_segment)
+                    current_segment = next_segment
+    
+            # Add the last segment
+            merged.append(current_segment)
+    
+            return merged
 
         # Merge overlapping segments
         segments = merge_overlapping_segments(segments)
